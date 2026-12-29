@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>pptx-canvas — Pure-Browser OOXML PowerPoint Renderer Demo</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --line: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+    .badge-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 99px;
+      background: #eff6ff;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+      border: 1px solid #bfdbfe;
+    }
+    .drop {
+      background: var(--card);
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .drop.over { border-color: var(--primary); background: #eff6ff; }
+    .drop input { display: none; }
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-ghost {
+      background: #fff;
+      color: var(--ink);
+      border-color: #cbd5e1;
+    }
+    #status { margin-top: 14px; font-size: 14px; color: var(--muted); min-height: 22px; }
+    .meta {
+      margin: 20px 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .slide-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, .05);
+      display: flex;
+      flex-direction: column;
+    }
+    .slide-card canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #0f172a;
+    }
+    .slide-body {
+      padding: 12px 14px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .notes {
+      margin: 0;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-radius: 8px;
+      color: #334155;
+      white-space: pre-wrap;
+      max-height: 110px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>pptx-canvas Live Demo</h1>
+        <p class="sub">100% client-side OOXML PowerPoint (.pptx) rendering onto HTML5 Canvas 2D — zero server uploads.</p>
+      </div>
+      <a class="badge-link" href="https://slidesvideo.com" target="_blank" rel="noopener">
+        Production App: Turn PPTX into 1080p Video at SlidesVideo.com &rarr;
+      </a>
+    </header>
+
+    <label class="drop" id="dropzone">
+      <input type="file" id="fileInput" accept=".pptx">
+      <p style="margin:0 0 12px;font-weight:600;font-size:16px;">Drop any PowerPoint (.pptx) deck here, or click to select</p>
+      <span class="btn">Choose .pptx File</span>
+      <div id="status">Serve this repo over HTTP (e.g. <code>npx serve .</code>) so <code>data/preset-shapes.json</code> loads cleanly.</div>
+    </label>
+
+    <div class="meta" id="meta"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="../dist/pptx-canvas.min.js"></script>
+  <script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const statusEl = document.getElementById('status');
+    const metaEl = document.getElementById('meta');
+    const gridEl = document.getElementById('grid');
+
+    async function renderFile(file) {
+      if (!file) return;
+      gridEl.innerHTML = '';
+      metaEl.textContent = '';
+      const t0 = performance.now();
+      try {
+        const result = await window.PptxCanvas.parseAndRender(file, {
+          maxWidth: 1920,
+          shapesUrl: '../data/preset-shapes.json',
+          onProgress: (idx, total, msg) => {
+            statusEl.textContent = `${msg} (${idx + 1}/${total})`;
+          }
+        });
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+        statusEl.textContent = `Rendered ${result.slides.length} slide(s) in ${elapsed}s privately in your browser.`;
+        metaEl.textContent = `Logical size: ${result.slideWidthPt}pt × ${result.slideHeightPt}pt · Canvas: ${result.canvasWidth}×${result.canvasHeight}px · Speaker notes found on ${result.notesFound} slide(s)`;
+
+        for (const slide of result.slides) {
+          const card = document.createElement('article');
+          card.className = 'slide-card';
+          card.appendChild(slide.canvas);
+
+          const body = document.createElement('div');
+          body.className = 'slide-body';
+
+          const head = document.createElement('div');
+          head.className = 'slide-head';
+          const title = document.createElement('strong');
+          title.textContent = `#${slide.slideNumber} ${slide.titleText || '(Untitled slide)'}`;
+          const dl = document.createElement('a');
+          dl.className = 'btn btn-ghost';
+          dl.style.padding = '4px 10px';
+          dl.style.fontSize = '12px';
+          dl.textContent = 'PNG';
+          dl.download = `slide-${slide.slideNumber}.png`;
+          dl.href = slide.canvas.toDataURL('image/png');
+          head.append(title, dl);
+          body.appendChild(head);
+
+          if (slide.notes) {
+            const notes = document.createElement('p');
+            notes.className = 'notes';
+            notes.textContent = `Speaker Notes: ${slide.notes}`;
+            body.appendChild(notes);
+          }
+
+          card.appendChild(body);
+          gridEl.appendChild(card);
+        }
+      } catch (err) {
+        statusEl.textContent = `Error: ${err && err.message ? err.message : err}`;
+      }
+    }
+
+    fileInput.addEventListener('change', () => renderFile(fileInput.files[0]));
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('over'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('over'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('over');
+      renderFile(e.dataTransfer.files[0]);
+    });
+  </script>
+</body>
+</html>

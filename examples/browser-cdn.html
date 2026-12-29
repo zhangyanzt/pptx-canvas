@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>pptx-canvas Minimal Browser Example</title>
+</head>
+<body>
+  <input id="picker" type="file" accept=".pptx">
+  <div id="slides"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="../dist/pptx-canvas.min.js"></script>
+  <script>
+    document.getElementById('picker').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const { slides, notesFound } = await PptxCanvas.parseAndRender(file, {
+        maxWidth: 1920,
+        shapesUrl: '../data/preset-shapes.json',
+      });
+
+      console.log(`Rendered ${slides.length} slides (${notesFound} with speaker notes)`);
+      const container = document.getElementById('slides');
+      container.innerHTML = '';
+      for (const s of slides) {
+        s.canvas.style.maxWidth = '640px';
+        s.canvas.style.display = 'block';
+        s.canvas.style.marginBottom = '16px';
+        container.appendChild(s.canvas);
+      }
+    });
+  </script>
+</body>
+</html>

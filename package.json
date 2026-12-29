@@ -1,0 +1,58 @@
+{
+  "name": "pptx-canvas",
+  "version": "1.0.0",
+  "description": "High-precision, zero-framework pure-browser OOXML PowerPoint (.pptx) to HTML5 Canvas 2D rendering engine — built for SlidesVideo.com.",
+  "homepage": "https://slidesvideo.com",
+  "license": "MIT",
+  "main": "src/index.js",
+  "module": "src/esm.mjs",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/esm.mjs",
+      "require": "./src/index.js"
+    },
+    "./preset-shapes.json": "./data/preset-shapes.json"
+  },
+  "files": [
+    "src/",
+    "dist/",
+    "types/",
+    "data/preset-shapes.json",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "pptx",
+    "powerpoint",
+    "ooxml",
+    "ecma-376",
+    "canvas",
+    "renderer",
+    "slides",
+    "slides-to-video",
+    "browser",
+    "client-side",
+    "speaker-notes",
+    "presentation"
+  ],
+  "peerDependencies": {
+    "jszip": "^3.10.0",
+    "chart.js": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "chart.js": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/smoke.test.mjs",
+    "demo": "npx serve ."
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
