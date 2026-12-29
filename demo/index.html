@@ -11,7 +11,9 @@
       --ink: #0f172a;
       --muted: #64748b;
       --primary: #2563eb;
+      --primary-hover: #1d4ed8;
       --line: #e2e8f0;
+      --line-strong: #cbd5e1;
     }
     * { box-sizing: border-box; }
     body {
@@ -21,22 +23,22 @@
       color: var(--ink);
       line-height: 1.5;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 16px;
       margin-bottom: 24px;
     }
-    h1 { margin: 0; font-size: 24px; }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
     .sub { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
     .badge-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 14px;
+      padding: 9px 15px;
       border-radius: 99px;
       background: #eff6ff;
       color: var(--primary);
@@ -44,40 +46,68 @@
       font-weight: 600;
       font-size: 13px;
       border: 1px solid #bfdbfe;
+      transition: background .15s, border-color .15s;
     }
+    .badge-link:hover { background: #dbeafe; border-color: var(--primary); }
+
     .drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
       background: var(--card);
-      border: 2px dashed #cbd5e1;
+      border: 2px dashed var(--line-strong);
       border-radius: 14px;
-      padding: 36px 20px;
+      padding: 40px 24px;
       text-align: center;
       cursor: pointer;
       transition: border-color .15s, background .15s;
     }
+    .drop:hover { border-color: var(--primary); }
     .drop.over { border-color: var(--primary); background: #eff6ff; }
-    .drop input { display: none; }
+    .drop-title { margin: 0; font-weight: 700; font-size: 17px; color: var(--ink); }
+    .file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
     .btn {
-      display: inline-block;
-      padding: 10px 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px;
       border-radius: 10px;
       border: 1px solid var(--primary);
       background: var(--primary);
-      color: #fff;
+      color: #ffffff;
       font-weight: 600;
       font-size: 14px;
       cursor: pointer;
       text-decoration: none;
+      transition: background .15s;
     }
+    .btn:hover { background: var(--primary-hover); }
     .btn-ghost {
-      background: #fff;
+      background: #ffffff;
       color: var(--ink);
-      border-color: #cbd5e1;
+      border-color: var(--line-strong);
+      padding: 4px 10px;
+      font-size: 12px;
     }
-    #status { margin-top: 14px; font-size: 14px; color: var(--muted); min-height: 22px; }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+
+    #status { margin: 0; font-size: 14px; color: var(--muted); min-height: 22px; }
+    #status.ok { color: #0f766e; font-weight: 600; }
+    #status.err { color: #b91c1c; font-weight: 600; }
     .meta {
-      margin: 20px 0 12px;
+      margin: 20px 0 14px;
       font-size: 13px;
       color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
     .grid {
       display: grid;
@@ -112,6 +142,13 @@
       align-items: center;
       gap: 8px;
     }
+    .slide-title {
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .notes {
       margin: 0;
       padding: 8px 10px;
@@ -121,6 +158,11 @@
       white-space: pre-wrap;
       max-height: 110px;
       overflow: auto;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -136,12 +178,12 @@
       </a>
     </header>
 
-    <label class="drop" id="dropzone">
-      <input type="file" id="fileInput" accept=".pptx">
-      <p style="margin:0 0 12px;font-weight:600;font-size:16px;">Drop any PowerPoint (.pptx) deck here, or click to select</p>
-      <span class="btn">Choose .pptx File</span>
-      <div id="status">Serve this repo over HTTP (e.g. <code>npx serve .</code>) so <code>data/preset-shapes.json</code> loads cleanly.</div>
-    </label>
+    <div class="drop" id="dropzone" role="button" tabindex="0" aria-label="Drop a PowerPoint file or click to choose">
+      <input class="file-input" type="file" id="fileInput" accept=".pptx">
+      <p class="drop-title">Drop any PowerPoint (.pptx) deck here, or click to select</p>
+      <label class="btn" for="fileInput">Choose .pptx File</label>
+      <p id="status">Supports PowerPoint masters, themes, 186 ECMA-376 shapes, tables, charts, SmartArt &amp; speaker notes.</p>
+    </div>
 
     <div class="meta" id="meta"></div>
     <div class="grid" id="grid"></div>
@@ -149,6 +191,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="../dist/preset-shapes.js"></script>
   <script src="../dist/pptx-canvas.min.js"></script>
   <script>
     const dropzone = document.getElementById('dropzone');
@@ -156,6 +199,11 @@
     const statusEl = document.getElementById('status');
     const metaEl = document.getElementById('meta');
     const gridEl = document.getElementById('grid');
+
+    function setStatus(text, cls) {
+      statusEl.textContent = text;
+      statusEl.className = cls || '';
+    }
 
     async function renderFile(file) {
       if (!file) return;
@@ -167,11 +215,11 @@
           maxWidth: 1920,
           shapesUrl: '../data/preset-shapes.json',
           onProgress: (idx, total, msg) => {
-            statusEl.textContent = `${msg} (${idx + 1}/${total})`;
+            setStatus(`${msg} (${idx + 1}/${total})`);
           }
         });
         const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
-        statusEl.textContent = `Rendered ${result.slides.length} slide(s) in ${elapsed}s privately in your browser.`;
+        setStatus(`Rendered ${result.slides.length} slide(s) in ${elapsed}s privately in your browser.`, 'ok');
         metaEl.textContent = `Logical size: ${result.slideWidthPt}pt × ${result.slideHeightPt}pt · Canvas: ${result.canvasWidth}×${result.canvasHeight}px · Speaker notes found on ${result.notesFound} slide(s)`;
 
         for (const slide of result.slides) {
@@ -184,13 +232,13 @@
 
           const head = document.createElement('div');
           head.className = 'slide-head';
-          const title = document.createElement('strong');
+          const title = document.createElement('span');
+          title.className = 'slide-title';
           title.textContent = `#${slide.slideNumber} ${slide.titleText || '(Untitled slide)'}`;
+          title.title = title.textContent;
           const dl = document.createElement('a');
           dl.className = 'btn btn-ghost';
-          dl.style.padding = '4px 10px';
-          dl.style.fontSize = '12px';
-          dl.textContent = 'PNG';
+          dl.textContent = 'Download PNG';
           dl.download = `slide-${slide.slideNumber}.png`;
           dl.href = slide.canvas.toDataURL('image/png');
           head.append(title, dl);
@@ -207,11 +255,24 @@
           gridEl.appendChild(card);
         }
       } catch (err) {
-        statusEl.textContent = `Error: ${err && err.message ? err.message : err}`;
+        setStatus(`Error: ${err && err.message ? err.message : err}`, 'err');
       }
     }
 
-    fileInput.addEventListener('change', () => renderFile(fileInput.files[0]));
+    dropzone.addEventListener('click', (e) => {
+      if (e.target.closest('label') || e.target === fileInput) return;
+      fileInput.click();
+    });
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener('change', () => {
+      renderFile(fileInput.files[0]);
+      fileInput.value = '';
+    });
     dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('over'); });
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('over'));
     dropzone.addEventListener('drop', (e) => {

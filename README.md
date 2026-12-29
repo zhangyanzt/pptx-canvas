@@ -8,6 +8,7 @@ English | [简体中文](./README.zh-CN.md)
 [![Zero Framework](https://img.shields.io/badge/Framework-None%20(Vanilla%20JS)-14b8a6.svg)](#architecture)
 [![ECMA-376 Preset Shapes](https://img.shields.io/badge/ECMA--376%20Shapes-186-2563eb.svg)](#key-capabilities)
 [![Production Showcase](https://img.shields.io/badge/Live%20Showcase-SlidesVideo.com-0f172a.svg)](https://slidesvideo.com)
+[![Online Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563eb.svg)](https://zhangyanzt.github.io/pptx-canvas/demo/)
 
 `pptx-canvas` parses `.pptx` presentations directly inside the user's web browser and renders each slide onto a crisp, high-DPI HTML5 `<canvas>` — preserving **slide masters, layouts, brand color schemes, 186 ECMA-376 preset shapes, nested rotated groups, tables, charts, SmartArt, and rich text**, while also extracting **PowerPoint speaker notes** and **structured slide text**.
 

@@ -8,6 +8,7 @@
 [![Zero Framework](https://img.shields.io/badge/Framework-None%20(Vanilla%20JS)-14b8a6.svg)](#架构设计)
 [![ECMA-376 Preset Shapes](https://img.shields.io/badge/ECMA--376%20Shapes-186-2563eb.svg)](#核心特性)
 [![Production Showcase](https://img.shields.io/badge/线上实战应用-SlidesVideo.com-0f172a.svg)](https://slidesvideo.com)
+[![Online Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages%20Demo-2563eb.svg)](https://zhangyanzt.github.io/pptx-canvas/demo/)
 
 `pptx-canvas` 直接在用户浏览器内解析 `.pptx` 文件，并将每一页幻灯片高保真渲染为高清 HTML5 `<canvas>`——完整还原 **母版与版式继承、品牌主题配色、186 种 ECMA-376 预设矢量图形、嵌套旋转组合、表格、图表、SmartArt 与富文本排版**，同时自动提取每页的 **PowerPoint 演讲者备注（Speaker Notes）** 与结构化正文文本。
 
